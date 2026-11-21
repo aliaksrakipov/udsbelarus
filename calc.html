@@ -76,7 +76,7 @@ input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--violet);height:2
     </div>
     <div class="f">
       <label for="c">Средний чек <output id="oc"></output></label>
-      <input type="range" id="c" min="1" max="150" step="1">
+      <input type="range" id="c" min="1" max="300" step="1">
     </div>
     <div class="f">
       <label for="p">Не возвращаются после первого визита <output id="op"></output></label>
@@ -108,12 +108,12 @@ input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--violet);height:2
   <a class="cta" id="cta" href="https://ig.me/m/uds_app_belarus" target="_blank" rel="noopener">Обсудить на встрече — 20 минут</a>
   <button class="copy" id="copy" type="button">Скопировать ссылку с этим расчётом</button>
 
-  <p class="foot">UDS Беларусь · программа лояльности: приложение UDS или Telegram-мини-апп — на выбор гостя. Все суммы в у.е.</p>
+  <p class="foot">UDS Беларусь · программа лояльности: приложение UDS или Telegram-мини-апп — на выбор гостя. Все суммы в BYN.</p>
 </main>
 
 <script>
 (function () {
-  var D = { g: 300, c: 8, p: 70, v: 2, r: 10 };
+  var D = { g: 300, c: 25, p: 70, v: 2, r: 10 };   // чек в BYN
   var q = new URLSearchParams(location.search);
   var name = (q.get("n") || "").trim().slice(0, 40);
   var el = function (id) { return document.getElementById(id); };
@@ -122,6 +122,7 @@ input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--violet);height:2
   keys.forEach(function (k) {
     var inp = el(k), v = parseFloat(q.get(k));
     if (!isFinite(v)) v = D[k];
+    if (k === "c" && v > +inp.max) inp.max = Math.ceil(v);
     v = Math.min(+inp.max, Math.max(+inp.min, v));
     inp.value = v;
     inp.addEventListener("input", calc);
@@ -143,7 +144,7 @@ input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--violet);height:2
   setTitle();
 
   function fmt(n) { return Math.round(n).toLocaleString("ru-RU").replace(/ /g, " "); }
-  function ue(n) { return fmt(n) + " у.е."; }
+  function ue(n) { return fmt(n) + " BYN"; }
   function guests(n) {
     var m10 = n % 10, m100 = n % 100;
     var w = (m10 === 1 && m100 !== 11) ? "гость" : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? "гостя" : "гостей";
@@ -166,7 +167,7 @@ input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--violet);height:2
     el("pot").textContent = ue(pot);
     var every = Math.round(100 / r);
     el("bigl").textContent = (100 % r === 0 ? "Если вернуть каждого " + every + "-го" : "Если вернуть " + r + "% ушедших") + " — плюс за год";
-    el("win").innerHTML = fmt(win) + " <i>у.е.</i>";
+    el("win").innerHTML = fmt(win) + " <i>BYN</i>";
   }
 
   el("copy").addEventListener("click", function () {
